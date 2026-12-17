@@ -6,51 +6,125 @@
 <meta name="theme-color" content="#0f172a">
 <title>ЕГЭ Физика — Карточки</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  :root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--good:#22c55e;}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:80px;}
-  header{position:sticky;top:0;z-index:10;background:#0b1220ee;backdrop-filter:blur(8px);padding:12px 16px;border-bottom:1px solid #1e293b;}
-  h1{font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:8px;}
-  .search{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:var(--text);font-size:16px;}
-  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 0;scrollbar-width:none;}
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card-open:#16243d; --border:#334155;
+    --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --good:#22c55e; --good-text:#052e16;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  body{padding-bottom:90px;}
+
+  header{
+    position:sticky; top:0; z-index:20;
+    background:rgba(11,18,32,.94); backdrop-filter:blur(8px);
+    padding:10px 14px 8px; border-bottom:1px solid var(--border);
+  }
+  h1{font-size:17px; margin:0 0 8px; display:flex; align-items:center; gap:8px;}
+  .search{
+    width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--border);
+    background:#0b1220; color:var(--text); font-size:16px; outline:none;
+  }
+  .search:focus{border-color:var(--accent);}
+
+  .chips{
+    display:flex; gap:8px; overflow-x:auto; padding:10px 14px 4px;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  }
   .chips::-webkit-scrollbar{display:none;}
-  .chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:1px solid #334155;background:#1e293b;color:var(--muted);font-size:14px;cursor:pointer;white-space:nowrap;}
-  .chip.active{background:var(--accent);color:#0f172a;border-color:var(--accent);font-weight:600;}
-  main{padding:16px;display:grid;gap:12px;}
-  .card{perspective:1000px;cursor:pointer;}
-  .card-inner{position:relative;transition:transform .45s;transform-style:preserve-3d;min-height:150px;}
-  .card.flipped .card-inner{transform:rotateY(180deg);}
-  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:16px;background:var(--card);border:1px solid #334155;display:flex;flex-direction:column;justify-content:center;}
-  .face.back{transform:rotateY(180deg);background:#15233b;border-color:#2563eb;}
-  .topic{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);margin-bottom:6px;}
-  .q{font-size:17px;font-weight:600;line-height:1.35;}
-  .a{font-size:15px;line-height:1.5;color:#cbd5e1;}
-  .a .formula{display:block;background:#0f172a;padding:8px 10px;border-radius:10px;margin:6px 0;font-family:"Cambria Math",Georgia,serif;font-size:16px;color:#f1f5f9;}
-  .hint{font-size:12px;color:var(--muted);margin-top:8px;}
-  .actions{display:flex;gap:8px;margin-top:10px;}
-  .btn{flex:1;padding:10px;border-radius:12px;border:none;font-size:14px;font-weight:600;cursor:pointer;}
-  .btn.know{background:var(--good);color:#052e16;}
-  .btn.unknown{background:#334155;color:var(--text);}
-  .bottom{position:fixed;bottom:0;left:0;right:0;background:#0b1220ee;backdrop-filter:blur(8px);border-top:1px solid #1e293b;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted);}
-  .progress{flex:1;height:8px;background:#334155;border-radius:999px;overflow:hidden;}
-  .progress > i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s;}
-  .empty{text-align:center;color:var(--muted);padding:40px 0;}
+  .chip{
+    flex:0 0 auto; padding:8px 14px; border-radius:999px;
+    border:1px solid var(--border); background:#1e293b; color:var(--muted);
+    font-size:14px; white-space:nowrap; cursor:pointer; user-select:none;
+  }
+  .chip.active{background:var(--accent); color:#0f172a; border-color:var(--accent); font-weight:600;}
+
+  main{padding:12px 14px 24px; display:flex; flex-direction:column; gap:12px;}
+
+  /* ==== КАРТОЧКА БЕЗ НАЛОЖЕНИЙ ==== */
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:16px;
+    transition:border-color .2s, background .2s;
+  }
+  .card.open{
+    background:var(--card-open);
+    border-color:#2563eb;
+  }
+  .topic{
+    font-size:11px; text-transform:uppercase; letter-spacing:.6px;
+    color:var(--accent); margin-bottom:6px; font-weight:700;
+  }
+  .q{
+    font-size:17px; font-weight:600; line-height:1.35;
+    cursor:pointer;
+  }
+  .tap-hint{
+    font-size:12px; color:var(--muted); margin-top:8px;
+  }
+
+  .answer{
+    display:none;
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px solid rgba(148,163,184,.25);
+  }
+  .card.open .answer{display:block;}
+  .a{font-size:15px; line-height:1.55; color:#cbd5e1;}
+  .a .formula{
+    display:block; background:#0f172a; padding:8px 10px; border-radius:10px;
+    margin:6px 0; font-family:"Cambria Math",Georgia,serif;
+    font-size:16px; color:#f8fafc; overflow-x:auto;
+  }
+
+  /* ==== КНОПКИ ВСЕГДА ВИДНЫ ==== */
+  .actions{
+    display:flex; gap:10px; margin-top:14px;
+  }
+  .btn{
+    flex:1; min-height:46px; padding:10px 12px;
+    border-radius:12px; border:none; font-size:15px; font-weight:700;
+    cursor:pointer; user-select:none;
+  }
+  .btn.know{background:var(--good); color:var(--good-text);}
+  .btn.unknown{background:#334155; color:var(--text);}
+  .btn:active{transform:scale(.98);}
+
+  .bottom{
+    position:fixed; bottom:0; left:0; right:0; z-index:30;
+    background:rgba(11,18,32,.95); backdrop-filter:blur(8px);
+    border-top:1px solid var(--border);
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    display:flex; align-items:center; gap:12px; font-size:14px; color:var(--muted);
+  }
+  .progress{flex:1; height:8px; background:#334155; border-radius:999px; overflow:hidden;}
+  .progress > i{display:block; height:100%; width:0; background:var(--accent); transition:width .3s;}
+  .reset-btn{
+    flex:0 0 auto; padding:8px 14px; border-radius:10px; border:none;
+    background:#334155; color:var(--text); font-size:14px; font-weight:600; cursor:pointer;
+  }
+  .empty{text-align:center; color:var(--muted); padding:40px 0;}
 </style>
 </head>
 <body>
+
 <header>
   <h1>⚛️ ЕГЭ Физика — карточки</h1>
   <input class="search" id="search" placeholder="Поиск по темам и формулам…">
 </header>
+
 <div class="chips" id="chips"></div>
 <main id="cards"></main>
+
 <div class="bottom">
   <span id="progressText">0 / 0</span>
   <div class="progress"><i id="progressBar"></i></div>
-  <button class="btn unknown" style="flex:0 0 auto;padding:8px 12px;" onclick="resetProgress()">Сброс</button>
+  <button class="reset-btn" onclick="resetProgress()">Сброс</button>
 </div>
 
 <script>
@@ -96,7 +170,7 @@ const DATA = [
 {id:"z8",cat:"Законы сохранения",q:"Закон изменения и сохранения механической энергии",a:"<span class='formula'>E_мех = E_кин + E_пот</span><span class='formula'>ΔE_мех = A_непотенц.сил</span><span class='formula'>ΔE_мех = 0, если A_непотенц = 0</span>"},
 
 // ===== КОЛЕБАНИЯ И ВОЛНЫ =====
-{id:"k1",cat:"Колебания и волны",q:"Гармонические колебания: кинематическое, динамическое, энергетическое описание",a:"<span class='formula'>x(t) = A·sin(ωt + φ₀)</span><span class='formula'>vₓ(t) = x′; aₓ(t) = −ω²x</span><span class='formula'>maₓ = −kx, k = mω²</span><span class='formula'>mv²/2 + kx²/2 = kA²/2 = const</span>"},
+{id:"k1",cat:"Колебания и волны",q:"Гармонические колебания",a:"<span class='formula'>x(t) = A·sin(ωt + φ₀)</span><span class='formula'>vₓ(t) = x′; aₓ(t) = −ω²x</span><span class='formula'>maₓ = −kx, k = mω²</span><span class='formula'>mv²/2 + kx²/2 = kA²/2 = const</span>"},
 {id:"k2",cat:"Колебания и волны",q:"Связь амплитуд смещения, скорости и ускорения",a:"<span class='formula'>v_max = ωA</span><span class='formula'>a_max = ω²A</span>"},
 {id:"k3",cat:"Колебания и волны",q:"Период и частота колебаний. Маятники",a:"<span class='formula'>T = 2π/ω = 1/ν</span>Математический: <span class='formula'>T = 2π√(l/g)</span>Пружинный: <span class='formula'>T = 2π√(m/k)</span>"},
 {id:"k4",cat:"Колебания и волны",q:"Вынужденные колебания. Резонанс",a:"Резонанс — резкое возрастание амплитуды вынужденных колебаний при совпадении частоты вынуждающей силы с собственной частотой системы."},
@@ -175,7 +249,7 @@ const DATA = [
 {id:"i6",cat:"Электромагнитная индукция",q:"Индуктивность. Самоиндукция",a:"<span class='formula'>L = Φ/I; Φ = LI</span><span class='formula'>ε_si = −L·ΔI/Δt = −LI′</span>"},
 {id:"i7",cat:"Электромагнитная индукция",q:"Энергия магнитного поля катушки с током",a:"<span class='formula'>W_L = LI²/2</span>"},
 
-// ===== ЭЛЕКТРОМАГНИТНЫЕ КОЛЕБАНИЯ И ВОЛНЫ =====
+// ===== ЭЛЕКТРОМАГНИТНЫЕ КОЛЕБАНИЯ =====
 {id:"w1",cat:"Электромагнитные колебания",q:"Колебательный контур. Формула Томсона",a:"<span class='formula'>q(t) = q_max·sin(ωt + φ₀)</span><span class='formula'>I(t) = ωq_max·cos(ωt + φ₀) = I_max·cos(ωt + φ₀)</span><span class='formula'>T = 2π√(LC); ω = 1/√(LC)</span><span class='formula'>q_max = I_max/ω</span>"},
 {id:"w2",cat:"Электромагнитные колебания",q:"Закон сохранения энергии в колебательном контуре",a:"<span class='formula'>CU²/2 + LI²/2 = CU_max²/2 = LI_max²/2 = const</span>"},
 
@@ -215,9 +289,15 @@ const cats = ["Все", ...new Set(DATA.map(c => c.cat))];
 
 function renderChips(){
   const el = document.getElementById("chips");
-  el.innerHTML = cats.map(c => `<div class="chip ${c===currentCat?'active':''}" onclick="setCat('${c}')">${c}</div>`).join("");
+  el.innerHTML = cats.map(c =>
+    `<div class="chip ${c===currentCat?'active':''}" onclick="setCat('${c}')">${c}</div>`
+  ).join("");
 }
-function setCat(c){ currentCat = c; renderChips(); renderCards(); }
+function setCat(c){
+  currentCat = c;
+  renderChips();
+  renderCards();
+}
 
 function renderCards(){
   const el = document.getElementById("cards");
@@ -225,40 +305,45 @@ function renderCards(){
     (currentCat === "Все" || c.cat === currentCat) &&
     (c.q.toLowerCase().includes(query) || c.a.toLowerCase().includes(query))
   );
-  if(!list.length){ el.innerHTML = `<div class="empty">Ничего не найдено</div>`; updateProgress(); return; }
-  el.innerHTML = list.map(c => `
-    <div class="card ${learned.includes(c.id)?'flipped':''}" id="card-${c.id}" onclick="flip('${c.id}')">
-      <div class="card-inner">
-        <div class="face">
-          <div class="topic">${c.cat}</div>
-          <div class="q">${c.q}</div>
-          <div class="hint">Нажмите, чтобы увидеть ответ</div>
-        </div>
-        <div class="face back">
-          <div class="topic">Ответ</div>
+  if(!list.length){
+    el.innerHTML = `<div class="empty">Ничего не найдено</div>`;
+    updateProgress();
+    return;
+  }
+  el.innerHTML = list.map(c => {
+    const isKnown = learned.includes(c.id);
+    return `
+      <div class="card ${isKnown?'open':''}" id="card-${c.id}">
+        <div class="topic">${c.cat}</div>
+        <div class="q" onclick="toggleCard('${c.id}')">${c.q}</div>
+        <div class="tap-hint">Нажмите на вопрос, чтобы ${isKnown?'свернуть':'увидеть ответ'}</div>
+        <div class="answer">
           <div class="a">${c.a}</div>
-          <div class="actions" onclick="event.stopPropagation()">
+          <div class="actions">
             <button class="btn know" onclick="mark('${c.id}',true)">Знаю</button>
             <button class="btn unknown" onclick="mark('${c.id}',false)">Повторить</button>
           </div>
         </div>
-      </div>
-    </div>`).join("");
+      </div>`;
+  }).join("");
   updateProgress();
 }
 
-function flip(id){
+function toggleCard(id){
   const el = document.getElementById("card-"+id);
-  el.classList.toggle("flipped");
+  if(el) el.classList.toggle("open");
 }
+
 function mark(id, ok){
-  if(ok){ if(!learned.includes(id)) learned.push(id); }
-  else { learned = learned.filter(x => x !== id); }
+  if(ok){
+    if(!learned.includes(id)) learned.push(id);
+  } else {
+    learned = learned.filter(x => x !== id);
+  }
   localStorage.setItem("ege_learned", JSON.stringify(learned));
-  const el = document.getElementById("card-"+id);
-  if(el) el.classList.remove("flipped");
-  updateProgress();
+  renderCards();
 }
+
 function updateProgress(){
   const total = DATA.length;
   const done = DATA.filter(c => learned.includes(c.id)).length;
@@ -266,11 +351,19 @@ function updateProgress(){
   document.getElementById("progressBar").style.width = (done/total*100)+"%";
 }
 function resetProgress(){
-  if(confirm("Сбросить прогресс?")){ learned = []; localStorage.removeItem("ege_learned"); renderCards(); }
+  if(confirm("Сбросить прогресс?")){
+    learned = [];
+    localStorage.removeItem("ege_learned");
+    renderCards();
+  }
 }
-document.getElementById("search").addEventListener("input", e => { query = e.target.value.toLowerCase().trim(); renderCards(); });
+document.getElementById("search").addEventListener("input", e => {
+  query = e.target.value.toLowerCase().trim();
+  renderCards();
+});
 
-renderChips(); renderCards();
+renderChips();
+renderCards();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
