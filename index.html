@@ -2,790 +2,276 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#1cb0f6">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>ЕГЭ Физика — Карточки</title>
 <link rel="manifest" href="manifest.json">
-<title>ЕГЭ Физика & Информатика</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
-    background: #131f24; color: #fff; padding-bottom: 30px;
-    user-select: none; overscroll-behavior: none;
-  }
-  .header {
-    padding: 14px 16px; background: #1a2b33; position: sticky; top: 0; z-index: 10;
-    display: flex; justify-content: space-around; text-align: center;
-    border-bottom: 2px solid #2a3f4a;
-  }
-  .stat { font-size: 12px; color: #9ab; }
-  .stat b { display: block; font-size: 17px; color: #fff; margin-top: 2px; }
-  .streak b { color: #ff9600; }
-  .xp b { color: #ffd900; }
-  .goal b { color: #1cb0f6; }
-
-  .progress-bar {
-    height: 8px; background: #2a3f4a; border-radius: 4px; margin: 12px 16px;
-    overflow: hidden;
-  }
-  .progress-bar > div {
-    height: 100%; background: linear-gradient(90deg,#1cb0f6,#58cc02);
-    transition: width .4s; width: 0%;
-  }
-
-  .content { padding: 16px; }
-  h2 { font-size: 18px; margin: 20px 0 12px; color: #aed; }
-
-  .course-card {
-    background: #1e2f37; border: 2px solid #2a3f4a; border-radius: 16px;
-    padding: 18px; margin-bottom: 14px; cursor: pointer;
-    transition: transform .1s, border-color .2s;
-  }
-  .course-card:active { transform: scale(.98); border-color: #1cb0f6; }
-  .course-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
-  .course-top .emoji { font-size: 40px; }
-  .course-top .info { flex: 1; }
-  .course-top .title { font-weight: 800; font-size: 18px; }
-  .course-top .sub { font-size: 13px; color: #9ab; margin-top: 3px; }
-  .course-top .done { font-size: 13px; color: #ffd900; font-weight: 700; }
-  .mini-bar { height: 8px; background: #2a3f4a; border-radius: 4px; overflow: hidden; }
-  .mini-bar > div { height: 100%; background: linear-gradient(90deg,#1cb0f6,#58cc02); transition: width .4s; }
-
-  .course-header {
-    display: flex; align-items: center; gap: 12px; padding: 16px;
-    background: #1a2b33; position: sticky; top: 0; z-index: 10;
-    border-bottom: 2px solid #2a3f4a;
-  }
-  .back-btn {
-    background: #2a3f4a; border: none; color: #fff; font-size: 22px;
-    width: 42px; height: 42px; border-radius: 12px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .back-btn:active { background: #3a5060; }
-  .course-header .title { flex: 1; }
-  .course-header .title b { display: block; font-size: 17px; }
-  .course-header .title small { color: #9ab; font-size: 12px; }
-
-  .path { padding: 20px 16px; }
-  .lesson {
-    display: flex; align-items: center; gap: 14px; padding: 14px;
-    border-radius: 16px; margin-bottom: 12px; background: #1e2f37;
-    border: 2px solid #2a3f4a; cursor: pointer; transition: transform .1s;
-  }
-  .lesson:active { transform: scale(.98); }
-  .lesson.locked { opacity: .45; cursor: not-allowed; }
-  .lesson.done { border-color: #58cc02; background: #1a3010; }
-  .lesson.next { border-color: #ffd900; box-shadow: 0 0 16px rgba(255,217,0,.25); }
-  .lesson-badge {
-    width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 18px; background: #2a3f4a; color: #9ab;
-  }
-  .lesson.done .lesson-badge { background: #58cc02; color: #fff; }
-  .lesson.next .lesson-badge { background: #ffd900; color: #131f24; }
-  .lesson-info { flex: 1; }
-  .lesson-info .t { font-weight: 700; font-size: 15px; }
-  .lesson-info .s { font-size: 12px; color: #9ab; margin-top: 2px; }
-  .lesson-xp { font-size: 12px; color: #ffd900; font-weight: 700; }
-
-  .btn {
-    display: block; width: 100%; padding: 16px; margin: 12px 0;
-    background: #1cb0f6; color: #fff; border: none; border-radius: 14px;
-    font-size: 16px; font-weight: 700; cursor: pointer;
-    box-shadow: 0 4px 0 #0d8ac2;
-  }
-  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0d8ac2; }
-  .btn.secondary { background: #1e2f37; border: 2px solid #2a3f4a; box-shadow: none; }
-  .btn.challenge { background: #ff9600; box-shadow: 0 4px 0 #cc7800; }
-  .btn.correct { background: #58cc02; box-shadow: 0 4px 0 #3f9a01; }
-  .btn.wrong { background: #ff4b4b; box-shadow: 0 4px 0 #cc0000; }
-
-  .overlay {
-    position: fixed; inset: 0; background: #131f24; z-index: 100;
-    display: none; flex-direction: column; padding: 20px;
-    align-items: center; justify-content: center; text-align: center;
-    overflow-y: auto;
-  }
-  .overlay.active { display: flex; }
-  .big { font-size: 60px; margin-bottom: 8px; }
-  .exercise-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-  .exercise-sub { color: #9ab; font-size: 14px; margin-bottom: 20px; }
-
-  .question-text {
-    font-size: 18px; font-weight: 600; line-height: 1.5;
-    margin: 20px 0; max-width: 500px;
-  }
-  .options { width: 100%; max-width: 500px; }
-  .option {
-    background: #1e2f37; border: 2px solid #2a3f4a; border-radius: 14px;
-    padding: 16px; margin-bottom: 10px; font-size: 16px; cursor: pointer;
-    text-align: left; transition: transform .1s, border-color .2s;
-    color: #fff;
-  }
-  .option:active { transform: scale(.98); }
-  .option.correct { border-color: #58cc02; background: #1a3010; }
-  .option.wrong { border-color: #ff4b4b; background: #301010; }
-  .option.disabled { pointer-events: none; }
-
-  .formula-card {
-    background: #1e2f37; border: 2px solid #2a3f4a; border-radius: 16px;
-    padding: 20px; margin: 10px 0; text-align: left; max-width: 500px; width: 100%;
-  }
-  .formula-card .name { font-weight: 700; color: #1cb0f6; margin-bottom: 10px; }
-  .formula-card .formula {
-    font-size: 20px; font-family: "Courier New", monospace;
-    background: #0d1a20; padding: 12px; border-radius: 8px;
-    margin-bottom: 10px; color: #ffd900;
-  }
-  .formula-card .desc { font-size: 14px; color: #9ab; line-height: 1.5; }
-
-  .success-emoji { font-size: 90px; animation: pop .5s; }
-  @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
-  .success-xp { font-size: 30px; color: #ffd900; font-weight: 900; margin: 10px 0; }
-
-  .history-item {
-    padding: 10px 12px; background: #1e2f37; border-radius: 10px;
-    margin-bottom: 8px; font-size: 13px; display: flex;
-    justify-content: space-between; align-items: center;
-  }
-  .history-item small { color: #9ab; }
-  .formula-screen { padding: 20px 0; overflow-y: auto; max-height: 70vh; width: 100%; display: flex; flex-direction: column; align-items: center; }
+  :root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--good:#22c55e;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:80px;}
+  header{position:sticky;top:0;z-index:10;background:#0b1220ee;backdrop-filter:blur(8px);padding:12px 16px;border-bottom:1px solid #1e293b;}
+  h1{font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:8px;}
+  .search{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:var(--text);font-size:16px;}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 0;scrollbar-width:none;}
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:1px solid #334155;background:#1e293b;color:var(--muted);font-size:14px;cursor:pointer;white-space:nowrap;}
+  .chip.active{background:var(--accent);color:#0f172a;border-color:var(--accent);font-weight:600;}
+  main{padding:16px;display:grid;gap:12px;}
+  .card{perspective:1000px;cursor:pointer;}
+  .card-inner{position:relative;transition:transform .45s;transform-style:preserve-3d;min-height:150px;}
+  .card.flipped .card-inner{transform:rotateY(180deg);}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:16px;background:var(--card);border:1px solid #334155;display:flex;flex-direction:column;justify-content:center;}
+  .face.back{transform:rotateY(180deg);background:#15233b;border-color:#2563eb;}
+  .topic{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);margin-bottom:6px;}
+  .q{font-size:17px;font-weight:600;line-height:1.35;}
+  .a{font-size:15px;line-height:1.5;color:#cbd5e1;}
+  .a .formula{display:block;background:#0f172a;padding:8px 10px;border-radius:10px;margin:6px 0;font-family:"Cambria Math",Georgia,serif;font-size:16px;color:#f1f5f9;}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px;}
+  .actions{display:flex;gap:8px;margin-top:10px;}
+  .btn{flex:1;padding:10px;border-radius:12px;border:none;font-size:14px;font-weight:600;cursor:pointer;}
+  .btn.know{background:var(--good);color:#052e16;}
+  .btn.unknown{background:#334155;color:var(--text);}
+  .bottom{position:fixed;bottom:0;left:0;right:0;background:#0b1220ee;backdrop-filter:blur(8px);border-top:1px solid #1e293b;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted);}
+  .progress{flex:1;height:8px;background:#334155;border-radius:999px;overflow:hidden;}
+  .progress > i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s;}
+  .empty{text-align:center;color:var(--muted);padding:40px 0;}
 </style>
 </head>
 <body>
-
-<div class="header">
-  <div class="stat streak">🔥 Стрик<b id="hStreak">0</b></div>
-  <div class="stat xp">⭐ XP<b id="hXp">0</b></div>
-  <div class="stat goal">🎯 Цель<b id="hGoal">0/50</b></div>
-</div>
-<div class="progress-bar"><div id="goalBar"></div></div>
-
-<div id="coursesScreen">
-  <div class="content">
-    <h2>📚 Выбери предмет</h2>
-    <div id="courseList"></div>
-    <button class="btn challenge" onclick="startChallenge()">🎲 Случайный вопрос</button>
-    <button class="btn secondary" onclick="toggleHistory()">📜 История</button>
-    <div id="historyBlock" style="display:none"></div>
-  </div>
-</div>
-
-<div id="courseScreen" style="display:none">
-  <div class="course-header">
-    <button class="back-btn" onclick="backToCourses()">←</button>
-    <div class="title">
-      <b id="courseTitle"></b>
-      <small id="courseSub"></small>
-    </div>
-  </div>
-  <div class="path" id="lessonList"></div>
-</div>
-
-<div class="overlay" id="exerciseScreen">
-  <div id="exContent"></div>
-  <button class="btn secondary" style="margin-top:24px;max-width:300px" onclick="closeExercise()">Отмена</button>
+<header>
+  <h1>⚛️ ЕГЭ Физика — карточки</h1>
+  <input class="search" id="search" placeholder="Поиск по темам и формулам…">
+</header>
+<div class="chips" id="chips"></div>
+<main id="cards"></main>
+<div class="bottom">
+  <span id="progressText">0 / 0</span>
+  <div class="progress"><i id="progressBar"></i></div>
+  <button class="btn unknown" style="flex:0 0 auto;padding:8px 12px;" onclick="resetProgress()">Сброс</button>
 </div>
 
 <script>
-// ============ ГЕНЕРАТОР КУРСА ФИЗИКИ ============
-const physicsLessons = [
-  { type: "formulas", name: "Кинематика: Основы", xp: 10, formulas: [
-    { name: "Материальная точка", formula: "Тело, размерами которого можно пренебречь", desc: "В условиях данной задачи" },
-    { name: "Система отсчёта", formula: "Тело отсчёта + система координат + часы", desc: "Основа для описания движения" },
-    { name: "Равномерное движение", formula: "S = v · t", desc: "v — скорость, t — время" },
-    { name: "Равноускоренное движение", formula: "v = v₀ + a·t", desc: "a — ускорение" },
-    { name: "Путь при равноускоренном", formula: "S = v₀·t + a·t²/2", desc: "" },
-  ]},
-  { type: "formulas", name: "Кинематика: Баллистика", xp: 10, formulas: [
-    { name: "Движение под углом (время)", formula: "t = 2v₀·sin(α) / g", desc: "Время полёта под углом к горизонту" },
-    { name: "Движение под углом (дальность)", formula: "L = v₀²·sin(2α) / g", desc: "Максимальная дальность полёта" },
-    { name: "Движение под углом (высота)", formula: "H = v₀²·sin²(α) / (2g)", desc: "Максимальная высота подъёма" },
-    { name: "Горизонтальное движение", formula: "h = g·t²/2", desc: "Высота при горизонтальном броске" },
-  ]},
-  { type: "formulas", name: "Динамика и Законы Ньютона", xp: 10, formulas: [
-    { name: "Второй закон Ньютона", formula: "F = m·a", desc: "Сила = масса × ускорение" },
-    { name: "Третий закон Ньютона", formula: "F₁₂ = -F₂₁", desc: "Сила действия равна силе противодействия" },
-    { name: "Вес тела", formula: "P = m·(g ± a)", desc: "Перегрузка (g+a) и невесомость (a=g)" },
-    { name: "Сила трения", formula: "F_тр = μ·N", desc: "N — сила нормальной реакции" },
-    { name: "Сила упругости", formula: "F = k·Δx", desc: "Закон Гука, k — жёсткость" },
-    { name: "Всемирное тяготение", formula: "F = G·m₁·m₂ / R²", desc: "G = 6.67·10⁻¹¹" },
-  ]},
-  { type: "formulas", name: "Импульс и ЗСИ", xp: 10, formulas: [
-    { name: "Импульс материальной точки", formula: "p = m·v", desc: "Векторная величина, кг·м/с" },
-    { name: "Импульс системы", formula: "p = Σpᵢ", desc: "Сумма импульсов всех тел системы" },
-    { name: "Второй закон Ньютона в импульсной форме", formula: "Δp = F·Δt", desc: "Изменение импульса равно импульсу силы" },
-    { name: "ЗСИ", formula: "p₁ + p₂ = p₁' + p₂'", desc: "Выполняется в замкнутой системе или если внешние силы = 0" },
-    { name: "Абсолютно упругий удар", formula: "E_k сохраняется", desc: "Импульс и энергия сохраняются" },
-    { name: "Абсолютно неупругий удар", formula: "m₁v₁ + m₂v₂ = (m₁+m₂)v", desc: "Тела слипаются, энергия не сохраняется" },
-  ]},
-  { type: "formulas", name: "Работа, Мощность, Энергия", xp: 10, formulas: [
-    { name: "Работа силы", formula: "A = F·S·cos(α)", desc: "α — угол между силой и перемещением" },
-    { name: "Кинетическая энергия", formula: "E_k = m·v²/2", desc: "Энергия движения" },
-    { name: "Потенциальная энергия", formula: "E_p = m·g·h", desc: "Энергия взаимодействия с Землёй" },
-    { name: "Закон сохранения энергии", formula: "E_k₁ + E_p₁ = E_k₂ + E_p₂", desc: "В замкнутой системе" },
-    { name: "Мощность", formula: "N = A / t", desc: "Быстрота совершения работы" },
-    { name: "КПД", formula: "η = A_полезная / A_затраченная · 100%", desc: "Коэффициент полезного действия" },
-  ]},
-  { type: "formulas", name: "Статика и Гидростатика", xp: 10, formulas: [
-    { name: "Момент силы", formula: "M = F · l", desc: "l — плечо силы" },
-    { name: "Правило моментов", formula: "M₁ = M₂", desc: "Для равновесия рычага" },
-    { name: "Давление", formula: "p = F / S", desc: "Па = Н/м²" },
-    { name: "Гидростатическое давление", formula: "p = ρ·g·h", desc: "Давление столба жидкости" },
-    { name: "Сила Архимеда", formula: "F_A = ρ_ж·g·V_т", desc: "Выталкивающая сила" },
-    { name: "Условие плавания тел", formula: "ρ_тела < ρ_жидкости", desc: "Если плотность тела меньше — плавает" },
-  ]},
-  { type: "formulas", name: "МКТ и Термодинамика", xp: 10, formulas: [
-    { name: "Уравнение Менделеева-Клапейрона", formula: "p·V = ν·R·T", desc: "R = 8.31 Дж/(моль·К)" },
-    { name: "Основное уравнение МКТ", formula: "p = (1/3)·m₀·n·v²", desc: "Давление газа через скорость молекул" },
-    { name: "Средняя кинетическая энергия", formula: "E = (3/2)·k·T", desc: "k = 1.38·10⁻²³" },
-    { name: "Внутренняя энергия газа", formula: "U = (3/2)·ν·R·T", desc: "Для одноатомного газа" },
-    { name: "Первый закон термодинамики", formula: "Q = ΔU + A", desc: "Количество теплоты идёт на изменение энергии и работу" },
-    { name: "КПД тепловой машины", formula: "η = (Q₁ - Q₂) / Q₁", desc: "Q₁ — нагрев, Q₂ — холодильник" },
-    { name: "Уравнение теплового баланса", formula: "Q_отд = Q_погл", desc: "При теплообмене" },
-  ]},
-  { type: "formulas", name: "Электростатика", xp: 10, formulas: [
-    { name: "Закон Кулона", formula: "F = k·|q₁|·|q₂| / r²", desc: "k = 9·10⁹" },
-    { name: "Напряжённость поля", formula: "E = F / q", desc: "Силовая характеристика поля" },
-    { name: "Потенциал", formula: "φ = W / q", desc: "Энергетическая характеристика" },
-    { name: "Напряжение", formula: "U = φ₁ - φ₂", desc: "Разность потенциалов" },
-    { name: "Ёмкость конденсатора", formula: "C = q / U", desc: "Фарад" },
-    { name: "Энергия конденсатора", formula: "W = C·U² / 2", desc: "" },
-  ]},
-  { type: "formulas", name: "Постоянный ток", xp: 10, formulas: [
-    { name: "Закон Ома", formula: "I = U / R", desc: "Сила тока на участке цепи" },
-    { name: "Сопротивление проводника", formula: "R = ρ·l / S", desc: "ρ — удельное сопротивление" },
-    { name: "Последовательное соединение", formula: "R = R₁ + R₂ + ...", desc: "I = const, U = U₁ + U₂" },
-    { name: "Параллельное соединение", formula: "1/R = 1/R₁ + 1/R₂ + ...", desc: "U = const, I = I₁ + I₂" },
-    { name: "Работа тока", formula: "A = U·I·t", desc: "" },
-    { name: "Мощность тока", formula: "P = U·I", desc: "" },
-    { name: "Закон Джоуля-Ленца", formula: "Q = I²·R·t", desc: "Количество теплоты" },
-  ]},
-  { type: "formulas", name: "Магнитное поле", xp: 10, formulas: [
-    { name: "Сила Ампера", formula: "F_A = B·I·l·sin(α)", desc: "На проводник с током" },
-    { name: "Сила Лоренца", formula: "F_Л = q·v·B·sin(α)", desc: "На движущийся заряд" },
-    { name: "Магнитный поток", formula: "Φ = B·S·cos(α)", desc: "Вебер" },
-    { name: "Закон электромагнитной индукции", formula: "ε = -ΔΦ / Δt", desc: "ЭДС индукции" },
-    { name: "ЭДС самоиндукции", formula: "ε = -L·ΔI/Δt", desc: "L — индуктивность" },
-  ]},
-  { type: "formulas", name: "Колебания и Волны", xp: 10, formulas: [
-    { name: "Период (общий)", formula: "T = t / N", desc: "N — число колебаний" },
-    { name: "Частота", formula: "ν = 1 / T", desc: "Герц" },
-    { name: "Циклическая частота", formula: "ω = 2π·ν", desc: "рад/с" },
-    { name: "Математический маятник", formula: "T = 2π·√(l/g)", desc: "l — длина нити" },
-    { name: "Пружинный маятник", formula: "T = 2π·√(m/k)", desc: "m — масса, k — жёсткость" },
-    { name: "Длина волны", formula: "λ = v·T", desc: "v — скорость волны" },
-    { name: "Скорость волны", formula: "v = λ·ν", desc: "" },
-  ]},
-  { type: "formulas", name: "Оптика", xp: 10, formulas: [
-    { name: "Закон отражения", formula: "α = γ", desc: "Угол падения = угол отражения" },
-    { name: "Закон преломления", formula: "sin α / sin β = n₂ / n₁", desc: "Закон Снеллиуса" },
-    { name: "Показатель преломления", formula: "n = c / v", desc: "c — скорость света в вакууме" },
-    { name: "Формула тонкой линзы", formula: "1/F = 1/d + 1/f", desc: "F — фокус, d — до предмета, f — до изображения" },
-    { name: "Оптическая сила", formula: "D = 1 / F", desc: "Диоптрии" },
-    { name: "Увеличение линзы", formula: "Γ = H / h = f / d", desc: "" },
-  ]},
-  { type: "formulas", name: "Квантовая физика", xp: 10, formulas: [
-    { name: "Энергия фотона", formula: "E = h·ν", desc: "h = 6.63·10⁻³⁴" },
-    { name: "Уравнение Эйнштейна (фотоэффект)", formula: "h·ν = A_вых + E_k", desc: "A_вых — работа выхода" },
-    { name: "Красная граница фотоэффекта", formula: "ν_min = A_вых / h", desc: "" },
-    { name: "Импульс фотона", formula: "p = h·ν / c = h / λ", desc: "" },
-  ]},
-  { type: "formulas", name: "Ядерная физика", xp: 10, formulas: [
-    { name: "Закон радиоактивного распада", formula: "N = N₀ · 2^(-t/T)", desc: "T — период полураспада" },
-    { name: "Энергия связи", formula: "E_св = Δm · c²", desc: "Дефект массы" },
-    { name: "Альфа-распад", formula: "ᴬᶻX → ᴬ⁻⁴ᴢ⁻²Y + ⁴₂He", desc: "Вылетает ядро гелия" },
-    { name: "Бета-распад", formula: "ᴬᶻX → ᴬᴢ₊₁Y + e⁻", desc: "Вылетает электрон" },
-  ]},
-  { type: "formulas", name: "Астрофизика", xp: 10, formulas: [
-    { name: "Первая космическая скорость", formula: "v₁ = √(G·M / R)", desc: "≈ 7.9 км/с для Земли" },
-    { name: "Вторая космическая скорость", formula: "v₂ = √(2G·M / R)", desc: "≈ 11.2 км/с" },
-    { name: "Третий закон Кеплера", formula: "T₁² / a₁³ = T₂² / a₂³", desc: "a — большая полуось" },
-  ]},
-  { type: "formulas", name: "Обоснование №26: Динамика", xp: 10, formulas: [
-    { name: "1. ИСО", formula: "Введена инерциальная система отсчёта", desc: "Обязательный пункт" },
-    { name: "2. Материальная точка", formula: "Применена модель материальной точки", desc: "Для тел, движущихся поступательно" },
-    { name: "3. Блоки", formula: "Трением в осях и массой блоков пренебрегаем", desc: "Если есть подвижные/неподвижные блоки" },
-    { name: "4. Нить нерастяжима", formula: "Ускорения связанных тел равны", desc: "" },
-    { name: "5. Невесомые нити", formula: "Силы натяжения равны", desc: "" },
-    { name: "6. Пружина", formula: "Силы упругости на связанные тела равны", desc: "" },
-  ]},
-  { type: "formulas", name: "Обоснование №26: Законы сохранения", xp: 10, formulas: [
-    { name: "1. ИСО и мат. точка", formula: "Введена ИСО, модель мат. точки", desc: "" },
-    { name: "2. Для ЗСИ", formula: "Время взаимодействия мало (удар, взрыв)", desc: "Либо проекции внешних сил на ось = 0" },
-    { name: "3. Для ЗСЭ", formula: "Все силы потенциальны или их работа = 0", desc: "" },
-    { name: "4. Бросок под углом", formula: "Сопротивлением воздуха пренебрегаем", desc: "Действует только сила тяжести" },
-  ]},
-  { type: "formulas", name: "Графики и Векторы", xp: 10, formulas: [
-    { name: "Равномерное движение", formula: "График v(t) — горизонтальная линия", desc: "Площадь под графиком = путь" },
-    { name: "Равноускоренное", formula: "График v(t) — наклонная прямая", desc: "Наклон = ускорение" },
-    { name: "Сложение векторов", formula: "По правилу треугольника/параллелограмма", desc: "" },
-    { name: "Проекция вектора", formula: "a_x = a · cos(α)", desc: "Если угол с осью α" },
-  ]},
-  { type: "formulas", name: "Константы для ЕГЭ", xp: 10, formulas: [
-    { name: "Ускорение свободного падения", formula: "g ≈ 9.8 (или 10) м/с²", desc: "Обычно берут 10 для упрощения" },
-    { name: "Гравитационная постоянная", formula: "G = 6.67·10⁻¹¹", desc: "" },
-    { name: "Скорость света", formula: "c = 3·10⁸ м/с", desc: "" },
-    { name: "Постоянная Планка", formula: "h = 6.63·10⁻³⁴ Дж·с", desc: "" },
-    { name: "Элементарный заряд", formula: "e = 1.6·10⁻¹⁹ Кл", desc: "" },
-    { name: "Число Авогадро", formula: "N_A = 6.02·10²³ моль⁻¹", desc: "" },
-    { name: "Постоянная Больцмана", formula: "k = 1.38·10⁻²³ Дж/К", desc: "" },
-    { name: "Универсальная газовая постоянная", formula: "R = 8.31 Дж/(моль·К)", desc: "" },
-    { name: "Масса электрона", formula: "m_e = 9.1·10⁻³¹ кг", desc: "" },
-    { name: "Масса протона", formula: "m_p = 1.67·10⁻²⁷ кг", desc: "" },
-  ]},
+const DATA = [
+// ===== МЕХАНИКА: КИНЕМАТИКА =====
+{id:"m1",cat:"Кинематика",q:"Механическое движение. Относительность. Система отсчёта",a:"Механическое движение — изменение положения тела в пространстве относительно других тел с течением времени. Движение относительно: траектория, путь и перемещение зависят от выбора системы отсчёта. Система отсчёта = тело отсчёта + система координат + часы."},
+{id:"m2",cat:"Кинематика",q:"Материальная точка. Радиус-вектор, траектория, перемещение, путь",a:"<span class='formula'>r(t) = (x(t), y(t), z(t))</span><span class='formula'>Δr = r₂ − r₁ = (Δx, Δy, Δz)</span>Траектория — линия движения. Путь — длина траектории. Сложение перемещений: <span class='formula'>Δr₁ = Δr₂ + Δr₀</span>"},
+{id:"m3",cat:"Кинематика",q:"Скорость материальной точки. Сложение скоростей",a:"<span class='formula'>v = Δr/Δt = r′ = (vₓ, v_y, v_z)</span><span class='formula'>vₓ = Δx/Δt = x′</span>Сложение скоростей: <span class='formula'>v₁ = v₂ + v₀</span>Перемещение и путь по графику vₓ(t) — площадь под графиком."},
+{id:"m4",cat:"Кинематика",q:"Ускорение материальной точки",a:"<span class='formula'>a = Δv/Δt = v′ = (aₓ, a_y, a_z)</span><span class='formula'>aₓ = Δvₓ/Δt = (vₓ)′</span>"},
+{id:"m5",cat:"Кинематика",q:"Равномерное прямолинейное движение",a:"<span class='formula'>x(t) = x₀ + v₀ₓ·t</span><span class='formula'>vₓ(t) = v₀ₓ = const</span>"},
+{id:"m6",cat:"Кинематика",q:"Равноускоренное прямолинейное движение",a:"<span class='formula'>x(t) = x₀ + v₀ₓt + aₓt²/2</span><span class='formula'>vₓ(t) = v₀ₓ + aₓt</span><span class='formula'>v₂ₓ² − v₁ₓ² = 2aₓ(x₂ − x₁)</span>Путь в одном направлении: <span class='formula'>S = (v₁ + v₂)/2 · t</span>"},
+{id:"m7",cat:"Кинематика",q:"Свободное падение. Бросок под углом α",a:"<span class='formula'>x(t) = x₀ + v₀cosα·t</span><span class='formula'>y(t) = y₀ + v₀sinα·t − gt²/2</span><span class='formula'>vₓ = v₀cosα; v_y = v₀sinα − gt</span><span class='formula'>gₓ = 0; g_y = −g</span>"},
+{id:"m8",cat:"Кинематика",q:"Движение по окружности",a:"<span class='formula'>v = ωR; ω = 2π/T = 2πν</span>Центростремительное ускорение: <span class='formula'>a_цс = v²/R = ω²R</span>Полное ускорение — сумма тангенциального и центростремительного."},
+{id:"m9",cat:"Кинематика",q:"Твёрдое тело. Поступательное и вращательное движение",a:"Поступательное — все точки тела движутся одинаково. Вращательное — точки движутся по окружностям с общим центром на оси вращения."},
+
+// ===== ДИНАМИКА =====
+{id:"d1",cat:"Динамика",q:"Первый закон Ньютона. Принцип относительности Галилея",a:"Существуют ИСО, в которых тело покоится или движется равномерно и прямолинейно, если на него не действуют силы или их действие скомпенсировано. Все механические явления протекают одинаково во всех ИСО."},
+{id:"d2",cat:"Динамика",q:"Масса и плотность",a:"<span class='formula'>ρ = m/V</span>Масса — мера инертности тела."},
+{id:"d3",cat:"Динамика",q:"Сила. Принцип суперпозиции сил",a:"<span class='formula'>F_равн = F₁ + F₂ + …</span>"},
+{id:"d4",cat:"Динамика",q:"Второй закон Ньютона",a:"<span class='formula'>F = ma</span><span class='formula'>Δp = FΔt (F = const)</span>"},
+{id:"d5",cat:"Динамика",q:"Третий закон Ньютона",a:"<span class='formula'>F₁₂ = −F₂₁</span>Силы равны по модулю, противоположны по направлению, приложены к разным телам."},
+{id:"d6",cat:"Динамика",q:"Закон всемирного тяготения. Сила тяжести. Центр тяжести",a:"<span class='formula'>F = G·m₁m₂/R²</span><span class='formula'>mg = G·M·m/(R₀ + h)²</span>Центр тяжести — точка приложения равнодействующей сил тяжести."},
+{id:"d7",cat:"Динамика",q:"Сила упругости. Закон Гука. Вес тела",a:"<span class='formula'>Fₓ = −kx</span>Вес — сила, с которой тело действует на опору или подвес."},
+{id:"d8",cat:"Динамика",q:"Сила трения. Сухое трение",a:"<span class='formula'>F_тр.скольж = μN</span><span class='formula'>F_тр.покоя ≤ μN</span>μ — коэффициент трения."},
+{id:"d9",cat:"Динамика",q:"Давление",a:"<span class='formula'>p = F⊥ / S</span>"},
+
+// ===== СТАТИКА =====
+{id:"s1",cat:"Статика",q:"Момент силы относительно оси",a:"<span class='formula'>|M| = F·l</span>l — плечо силы."},
+{id:"s2",cat:"Статика",q:"Центр масс тела и системы материальных точек",a:"<span class='formula'>r_ц.м. = (m₁r₁ + m₂r₂ + …)/(m₁ + m₂ + …)</span>В однородном поле тяжести центр масс совпадает с центром тяжести."},
+{id:"s3",cat:"Статика",q:"Условия равновесия твёрдого тела в ИСО",a:"<span class='formula'>ΣM = 0</span><span class='formula'>ΣF = 0</span>"},
+{id:"s4",cat:"Статика",q:"Закон Паскаля",a:"Давление, производимое на жидкость или газ, передаётся в любую точку без изменений."},
+{id:"s5",cat:"Статика",q:"Давление в жидкости",a:"<span class='formula'>p = p₀ + ρgh</span>"},
+{id:"s6",cat:"Статика",q:"Закон Архимеда. Условие плавания тел",a:"<span class='formula'>F_Арх = ρ_ж·g·V_вытесн</span>Тело плавает, если <span class='formula'>F_Арх = mg</span>; тонет, если <span class='formula'>F_Арх < mg</span>; всплывает, если <span class='formula'>F_Арх > mg</span>."},
+
+// ===== ЗАКОНЫ СОХРАНЕНИЯ =====
+{id:"z1",cat:"Законы сохранения",q:"Импульс материальной точки",a:"<span class='formula'>p = mv</span>"},
+{id:"z2",cat:"Законы сохранения",q:"Импульс системы тел",a:"<span class='formula'>p = p₁ + p₂ + …</span>"},
+{id:"z3",cat:"Законы сохранения",q:"Закон изменения и сохранения импульса. Реактивное движение",a:"<span class='formula'>Δp = F₁внешнΔt + F₂внешнΔt + …</span><span class='formula'>Δp = 0, если ΣF_внешн = 0</span>Реактивное движение — движение за счёт отбрасывания части массы."},
+{id:"z4",cat:"Законы сохранения",q:"Работа силы на малом перемещении",a:"<span class='formula'>A = F·Δr·cosα = Fₓ·Δx</span>"},
+{id:"z5",cat:"Законы сохранения",q:"Мощность силы",a:"<span class='formula'>P = ΔA/Δt = F·v·cosα</span>"},
+{id:"z6",cat:"Законы сохранения",q:"Кинетическая энергия",a:"<span class='formula'>E_кин = mv²/2 = p²/(2m)</span><span class='formula'>ΔE_кин = A₁ + A₂ + …</span>"},
+{id:"z7",cat:"Законы сохранения",q:"Потенциальная энергия",a:"<span class='formula'>A₁₂ = E₁пот − E₂пот = −ΔE_пот</span><span class='formula'>E_пот = mgh</span><span class='formula'>E_пот = kx²/2</span>"},
+{id:"z8",cat:"Законы сохранения",q:"Закон изменения и сохранения механической энергии",a:"<span class='formula'>E_мех = E_кин + E_пот</span><span class='formula'>ΔE_мех = A_непотенц.сил</span><span class='formula'>ΔE_мех = 0, если A_непотенц = 0</span>"},
+
+// ===== КОЛЕБАНИЯ И ВОЛНЫ =====
+{id:"k1",cat:"Колебания и волны",q:"Гармонические колебания: кинематическое, динамическое, энергетическое описание",a:"<span class='formula'>x(t) = A·sin(ωt + φ₀)</span><span class='formula'>vₓ(t) = x′; aₓ(t) = −ω²x</span><span class='formula'>maₓ = −kx, k = mω²</span><span class='formula'>mv²/2 + kx²/2 = kA²/2 = const</span>"},
+{id:"k2",cat:"Колебания и волны",q:"Связь амплитуд смещения, скорости и ускорения",a:"<span class='formula'>v_max = ωA</span><span class='formula'>a_max = ω²A</span>"},
+{id:"k3",cat:"Колебания и волны",q:"Период и частота колебаний. Маятники",a:"<span class='formula'>T = 2π/ω = 1/ν</span>Математический: <span class='formula'>T = 2π√(l/g)</span>Пружинный: <span class='formula'>T = 2π√(m/k)</span>"},
+{id:"k4",cat:"Колебания и волны",q:"Вынужденные колебания. Резонанс",a:"Резонанс — резкое возрастание амплитуды вынужденных колебаний при совпадении частоты вынуждающей силы с собственной частотой системы."},
+{id:"k5",cat:"Колебания и волны",q:"Волны. Длина волны. Интерференция и дифракция",a:"<span class='formula'>λ = υ·T = υ/ν</span>Интерференция — сложение волн; дифракция — огибание препятствий."},
+{id:"k6",cat:"Колебания и волны",q:"Звук. Скорость звука",a:"Звук — продольная механическая волна. Скорость звука зависит от среды (в воздухе ≈ 340 м/с)."},
+
+// ===== МОЛЕКУЛЯРНАЯ ФИЗИКА =====
+{id:"mf1",cat:"Молекулярная физика",q:"Модели строения газов, жидкостей и твёрдых тел. Количество вещества",a:"<span class='formula'>ν = N/N_A = m/μ</span>N_A — число Авогадро, μ — молярная масса."},
+{id:"mf2",cat:"Молекулярная физика",q:"Тепловое движение атомов и молекул",a:"Молекулы непрерывно и хаотически движутся; интенсивность движения зависит от температуры."},
+{id:"mf3",cat:"Молекулярная физика",q:"Взаимодействие частиц вещества",a:"Силы притяжения и отталкивания действуют одновременно; на малых расстояниях преобладает отталкивание, на больших — притяжение."},
+{id:"mf4",cat:"Молекулярная физика",q:"Диффузия. Броуновское движение",a:"Диффузия — взаимное проникновение молекул. Броуновское движение — хаотическое движение мелких частиц из-за ударов молекул."},
+{id:"mf5",cat:"Молекулярная физика",q:"Модель идеального газа в МКТ",a:"Молекулы — материальные точки, взаимодействием пренебрегают, столкновения абсолютно упругие."},
+{id:"mf6",cat:"Молекулярная физика",q:"Основное уравнение МКТ",a:"<span class='formula'>p = ⅓·m₀·n·v² = ⅔·n·ε_пост</span>n = N/V — концентрация молекул."},
+{id:"mf7",cat:"Молекулярная физика",q:"Абсолютная температура",a:"<span class='formula'>T = t° + 273 K</span>"},
+{id:"mf8",cat:"Молекулярная физика",q:"Связь температуры со средней кинетической энергией",a:"<span class='formula'>ε_пост = m₀v²/2 = 3/2·kT</span>"},
+{id:"mf9",cat:"Молекулярная физика",q:"Уравнение p = nkT",a:"<span class='formula'>p = nkT</span>"},
+{id:"mf10",cat:"Молекулярная физика",q:"Уравнение Менделеева–Клапейрона. Внутренняя энергия",a:"<span class='formula'>pV = (m/μ)RT = νRT = NkT</span><span class='formula'>p = ρRT/μ</span>Одноатомный газ: <span class='formula'>U = 3/2·νRT = 3/2·pV</span>"},
+{id:"mf11",cat:"Молекулярная физика",q:"Закон Дальтона для смеси газов",a:"<span class='formula'>p = p₁ + p₂ + …</span>"},
+{id:"mf12",cat:"Молекулярная физика",q:"Изопроцессы. Объединённый газовый закон",a:"Изотерма (T=const): <span class='formula'>pV = const</span>Изохора (V=const): <span class='formula'>p/T = const</span>Изобара (p=const): <span class='formula'>V/T = const</span>Объединённый: <span class='formula'>pV/T = const</span>"},
+{id:"mf13",cat:"Молекулярная физика",q:"Насыщенные и ненасыщенные пары",a:"Давление и плотность насыщенного пара зависят только от температуры и не зависят от объёма."},
+{id:"mf14",cat:"Молекулярная физика",q:"Влажность воздуха. Относительная влажность",a:"<span class='formula'>φ = p_пара(T)/p_насыщ(T) = ρ_пара/ρ_насыщ</span>"},
+{id:"mf15",cat:"Молекулярная физика",q:"Испарение, конденсация, кипение",a:"Испарение — парообразование с поверхности; кипение — по всему объёму при постоянной температуре."},
+{id:"mf16",cat:"Молекулярная физика",q:"Плавление и кристаллизация",a:"Плавление — переход твёрдого тела в жидкость при температуре плавления; кристаллизация — обратный процесс."},
+{id:"mf17",cat:"Молекулярная физика",q:"Преобразование энергии в фазовых переходах",a:"При плавлении/кипении энергия идёт на разрушение связей, температура не меняется."},
+
+// ===== ТЕРМОДИНАМИКА =====
+{id:"t1",cat:"Термодинамика",q:"Тепловое равновесие и температура",a:"Тепловое равновесие — состояние, при котором температуры тел системы выравниваются и не меняются."},
+{id:"t2",cat:"Термодинамика",q:"Внутренняя энергия",a:"Внутренняя энергия — сумма кинетической и потенциальной энергий всех частиц тела."},
+{id:"t3",cat:"Термодинамика",q:"Теплопередача: конвекция, теплопроводность, излучение",a:"Теплопередача — изменение внутренней энергии без совершения работы. Три вида: конвекция, теплопроводность, излучение."},
+{id:"t4",cat:"Термодинамика",q:"Количество теплоты. Удельная теплоёмкость",a:"<span class='formula'>Q = cmΔT</span>"},
+{id:"t5",cat:"Термодинамика",q:"Удельные теплоты парообразования, плавления, сгорания",a:"<span class='formula'>Q = rm</span><span class='formula'>Q = λm</span><span class='formula'>Q = qm</span>"},
+{id:"t6",cat:"Термодинамика",q:"Элементарная работа в термодинамике",a:"<span class='formula'>A = pΔV</span>Работа по графику процесса на pV-диаграмме — площадь под графиком."},
+{id:"t7",cat:"Термодинамика",q:"Первый закон термодинамики. Адиабата",a:"<span class='formula'>Q₁₂ = ΔU₁₂ + A₁₂ = (U₂ − U₁) + A₁₂</span>Адиабата: <span class='formula'>Q = 0 ⇒ A₁₂ = U₁ − U₂</span>"},
+{id:"t8",cat:"Термодинамика",q:"Второй закон термодинамики, необратимость",a:"Теплота самопроизвольно переходит от горячего тела к холодному; обратный процесс невозможен без совершения работы."},
+{id:"t9",cat:"Термодинамика",q:"Тепловые машины. КПД",a:"<span class='formula'>η = A_цикл/Q_нагр = (Q_нагр − |Q_хол|)/Q_нагр = 1 − |Q_хол|/Q_нагр</span>"},
+{id:"t10",cat:"Термодинамика",q:"Максимальное КПД. Цикл Карно",a:"<span class='formula'>η_Карно = (T_нагр − T_хол)/T_нагр = 1 − T_хол/T_нагр</span>"},
+{id:"t11",cat:"Термодинамика",q:"Уравнение теплового баланса",a:"<span class='formula'>Q₁ + Q₂ + Q₃ + … = 0</span>"},
+
+// ===== ЭЛЕКТРИЧЕСКОЕ ПОЛЕ =====
+{id:"e1",cat:"Электрическое поле",q:"Электризация. Электрический заряд. Закон сохранения заряда",a:"Электризация — появление зарядов на телах. Два вида заряда. Элементарный заряд e ≈ 1,6·10⁻¹⁹ Кл. Алгебраическая сумма зарядов в замкнутой системе сохраняется."},
+{id:"e2",cat:"Электрическое поле",q:"Закон Кулона",a:"<span class='formula'>F = k·q₁q₂/(εr²) = 1/(4πεε₀)·q₁q₂/r²</span>"},
+{id:"e3",cat:"Электрическое поле",q:"Электрическое поле. Его действие на заряды",a:"Электрическое поле — особый вид материи, действующий на заряды."},
+{id:"e4",cat:"Электрическое поле",q:"Напряжённость электрического поля",a:"<span class='formula'>E = F/q</span>Поле точечного заряда: <span class='formula'>E = k·q/r²</span>Однородное поле: <span class='formula'>E = const</span>"},
+{id:"e5",cat:"Электрическое поле",q:"Потенциальность поля. Разность потенциалов. Напряжение",a:"<span class='formula'>A₁₂ = q(φ₁ − φ₂) = −qΔφ = qU</span><span class='formula'>W = qφ; φ = W/q</span>Для однородного поля: <span class='formula'>U = Ed</span>"},
+{id:"e6",cat:"Электрическое поле",q:"Принцип суперпозиции электрических полей",a:"<span class='formula'>E = E₁ + E₂ + …; φ = φ₁ + φ₂ + …</span>"},
+{id:"e7",cat:"Электрическое поле",q:"Проводники в электростатическом поле",a:"Внутри проводника <span class='formula'>E = 0</span>, внутри и на поверхности <span class='formula'>φ = const</span>"},
+{id:"e8",cat:"Электрическое поле",q:"Диэлектрики в электростатическом поле",a:"Диэлектрическая проницаемость ε показывает, во сколько раз поле в диэлектрике слабее поля в вакууме."},
+{id:"e9",cat:"Электрическое поле",q:"Конденсатор. Электроёмкость",a:"<span class='formula'>C = q/U</span>Плоский конденсатор: <span class='formula'>C = εε₀S/d</span>Воздушный: <span class='formula'>C = ε₀S/d</span>"},
+{id:"e10",cat:"Электрическое поле",q:"Соединение конденсаторов",a:"Параллельно: <span class='formula'>C = C₁ + C₂ + …</span>Последовательно: <span class='formula'>1/C = 1/C₁ + 1/C₂ + …</span>"},
+{id:"e11",cat:"Электрическое поле",q:"Энергия заряженного конденсатора",a:"<span class='formula'>W_C = qU/2 = CU²/2 = q²/(2C)</span>"},
+
+// ===== ЗАКОНЫ ПОСТОЯННОГО ТОКА =====
+{id:"c1",cat:"Постоянный ток",q:"Сила тока",a:"<span class='formula'>I = Δq/Δt</span>Для постоянного тока: <span class='formula'>q = It</span>"},
+{id:"c2",cat:"Постоянный ток",q:"Условия существования тока. Напряжение и ЭДС",a:"Нужны свободные заряды и электрическое поле. ЭДС — работа сторонних сил по перемещению единичного заряда."},
+{id:"c3",cat:"Постоянный ток",q:"Закон Ома для участка цепи",a:"<span class='formula'>I = U/R</span>"},
+{id:"c4",cat:"Постоянный ток",q:"Сопротивление проводника. Удельное сопротивление",a:"<span class='formula'>R = ρ·l/S</span>"},
+{id:"c5",cat:"Постоянный ток",q:"Источники тока. ЭДС и внутреннее сопротивление",a:"<span class='formula'>ℰ = A_сторонних/q</span>"},
+{id:"c6",cat:"Постоянный ток",q:"Закон Ома для полной цепи",a:"<span class='formula'>ℰ = IR + Ir ⇒ I = ℰ/(R + r)</span>"},
+{id:"c7",cat:"Постоянный ток",q:"Соединение проводников",a:"Параллельно: <span class='formula'>I = I₁ + I₂ + …; 1/R = 1/R₁ + 1/R₂ + …</span>Последовательно: <span class='formula'>U = U₁ + U₂ + …; R = R₁ + R₂ + …</span>"},
+{id:"c8",cat:"Постоянный ток",q:"Работа тока. Закон Джоуля–Ленца",a:"<span class='formula'>A = IUt; Q = I²Rt</span>На резисторе: <span class='formula'>Q = A = I²Rt = IUt = U²t/R</span>"},
+{id:"c9",cat:"Постоянный ток",q:"Мощность электрического тока",a:"<span class='formula'>P = IU</span>На резисторе: <span class='formula'>P = I²R = U²/R = IU</span>Мощность источника: <span class='formula'>P = ℰI</span>"},
+{id:"c10",cat:"Постоянный ток",q:"Носители заряда в разных средах. Полупроводники. Диод",a:"Металлы — электроны; электролиты — ионы; газы — электроны и ионы. Полупроводниковый диод обладает односторонней проводимостью."},
+
+// ===== МАГНИТНОЕ ПОЛЕ =====
+{id:"b1",cat:"Магнитное поле",q:"Магнитное поле. Вектор магнитной индукции. Суперпозиция",a:"<span class='formula'>B = B₁ + B₂ + …</span>Линии магнитного поля замкнуты. Картина линий полосового и подковообразного магнитов."},
+{id:"b2",cat:"Магнитное поле",q:"Опыт Эрстеда. Поле проводника с током",a:"Опыт Эрстеда: ток действует на магнитную стрелку. Поле прямого проводника — концентрические окружности; кольца и катушки — дипольное поле."},
+{id:"b3",cat:"Магнитное поле",q:"Сила Ампера",a:"<span class='formula'>F_A = IBl·sinα</span>α — угол между проводником и вектором B. Направление — по правилу левой руки."},
+{id:"b4",cat:"Магнитное поле",q:"Сила Лоренца. Движение заряда в магнитном поле",a:"<span class='formula'>F_Лор = |q|vB·sinα</span>α — угол между v и B. В однородном поле частица движется по окружности или винтовой линии."},
+
+// ===== ЭЛЕКТРОМАГНИТНАЯ ИНДУКЦИЯ =====
+{id:"i1",cat:"Электромагнитная индукция",q:"Поток вектора магнитной индукции",a:"<span class='formula'>Φ = BₙS = BS·cosα</span>"},
+{id:"i2",cat:"Электромагнитная индукция",q:"Явление электромагнитной индукции. ЭДС индукции",a:"При изменении магнитного потока через контур возникает ЭДС индукции."},
+{id:"i3",cat:"Электромагнитная индукция",q:"Закон электромагнитной индукции Фарадея",a:"<span class='formula'>ε_i = −ΔΦ/Δt = −Φ′</span>"},
+{id:"i4",cat:"Электромагнитная индукция",q:"ЭДС индукции в движущемся проводнике",a:"<span class='formula'>|ε_i| = Blv·sinα</span>Если l ⊥ B и v ⊥ B: <span class='formula'>|ε_i| = Blv</span>"},
+{id:"i5",cat:"Электромагнитная индукция",q:"Правило Ленца",a:"Индукционный ток направлен так, чтобы противодействовать изменению магнитного потока."},
+{id:"i6",cat:"Электромагнитная индукция",q:"Индуктивность. Самоиндукция",a:"<span class='formula'>L = Φ/I; Φ = LI</span><span class='formula'>ε_si = −L·ΔI/Δt = −LI′</span>"},
+{id:"i7",cat:"Электромагнитная индукция",q:"Энергия магнитного поля катушки с током",a:"<span class='formula'>W_L = LI²/2</span>"},
+
+// ===== ЭЛЕКТРОМАГНИТНЫЕ КОЛЕБАНИЯ И ВОЛНЫ =====
+{id:"w1",cat:"Электромагнитные колебания",q:"Колебательный контур. Формула Томсона",a:"<span class='formula'>q(t) = q_max·sin(ωt + φ₀)</span><span class='formula'>I(t) = ωq_max·cos(ωt + φ₀) = I_max·cos(ωt + φ₀)</span><span class='formula'>T = 2π√(LC); ω = 1/√(LC)</span><span class='formula'>q_max = I_max/ω</span>"},
+{id:"w2",cat:"Электромагнитные колебания",q:"Закон сохранения энергии в колебательном контуре",a:"<span class='formula'>CU²/2 + LI²/2 = CU_max²/2 = LI_max²/2 = const</span>"},
+
+// ===== ОПТИКА =====
+{id:"o1",cat:"Оптика",q:"Прямолинейное распространение света. Точечный источник. Луч",a:"В однородной среде свет распространяется прямолинейно. Луч — линия, вдоль которой распространяется свет."},
+{id:"o2",cat:"Оптика",q:"Законы отражения света",a:"<span class='formula'>α = β</span>Угол падения равен углу отражения; падающий, отражённый лучи и нормаль лежат в одной плоскости."},
+{id:"o3",cat:"Оптика",q:"Изображение в плоском зеркале",a:"Мнимое, прямое, равное по размеру, симметричное относительно плоскости зеркала."},
+{id:"o4",cat:"Оптика",q:"Законы преломления света. Показатель преломления",a:"<span class='formula'>n₁sinα = n₂sinβ</span><span class='formula'>n_абс = c/v; n_отн = n₂/n₁ = v₁/v₂</span>Частота не меняется: <span class='formula'>ν₁ = ν₂; n₁λ₁ = n₂λ₂</span>"},
+{id:"o5",cat:"Оптика",q:"Полное внутреннее отражение",a:"<span class='formula'>sinα_пр = 1/n_отн = n₂/n₁</span>"},
+{id:"o6",cat:"Оптика",q:"Линзы. Фокусное расстояние и оптическая сила",a:"<span class='formula'>D = 1/F</span>Собирающая D > 0, рассеивающая D < 0."},
+{id:"o7",cat:"Оптика",q:"Формула тонкой линзы. Увеличение",a:"<span class='formula'>1/d + 1/f = 1/F</span><span class='formula'>Γ = h/H = |f|/d</span>Для рассеивающей линзы <span class='formula'>D < 0 ⇒ F < 0, Γ < 1</span>"},
+{id:"o8",cat:"Оптика",q:"Построение изображений в линзах",a:"Луч, параллельный главной оптической оси, идёт через фокус; луч через оптический центр не преломляется; луч через фокус идёт параллельно оси."},
+{id:"o9",cat:"Оптика",q:"Фотоаппарат и глаз как оптические системы",a:"Фотоаппарат: объектив + диафрагма + матрица. Глаз: роговица + хрусталик + сетчатка."},
+{id:"o10",cat:"Оптика",q:"Интерференция света. Условия максимумов и минимумов",a:"Максимумы: <span class='formula'>Δ = 2m·λ/2</span>Минимумы: <span class='formula'>Δ = (2m + 1)·λ/2</span>"},
+{id:"o11",cat:"Оптика",q:"Дифракция света. Дифракционная решётка",a:"<span class='formula'>d·sinφ_m = mλ</span>m = 0, ±1, ±2, … d — период решётки."},
+{id:"o12",cat:"Оптика",q:"Дисперсия света",a:"Зависимость показателя преломления от длины волны (частоты) света."},
+
+// ===== КВАНТОВАЯ ФИЗИКА =====
+{id:"q1",cat:"Квантовая физика",q:"Гипотеза Планка о квантах",a:"<span class='formula'>E = hν</span>h ≈ 6,63·10⁻³⁴ Дж·с — постоянная Планка."},
+{id:"q2",cat:"Квантовая физика",q:"Фотоны. Энергия и импульс фотона",a:"<span class='formula'>E = hν = hc/λ = pc</span><span class='formula'>p = E/c = hν/c = h/λ</span>"},
+{id:"q3",cat:"Квантовая физика",q:"Фотоэффект. Опыты Столетова. Законы фотоэффекта",a:"1) Число фотоэлектронов ∝ интенсивности света. 2) Максимальная кинетическая энергия зависит от частоты и не зависит от интенсивности. 3) Существует красная граница фотоэффекта."},
+{id:"q4",cat:"Квантовая физика",q:"Уравнение Эйнштейна для фотоэффекта",a:"<span class='formula'>hν = A_вых + E_кин.max</span><span class='formula'>A_вых = hν_кр = hc/λ_кр</span><span class='formula'>E_кин.max = mv_max²/2 = eU_зап</span>"},
+{id:"q5",cat:"Квантовая физика",q:"Планетарная модель атома",a:"Атом состоит из положительного ядра и электронов, движущихся по орбитам вокруг него."},
+{id:"q6",cat:"Квантовая физика",q:"Постулаты Бора. Излучение и поглощение фотонов",a:"<span class='formula'>hν_mn = hc/λ_mn = |E_n − E_m|</span>Атом излучает/поглощает фотон при переходе между уровнями."},
+{id:"q7",cat:"Квантовая физика",q:"Линейчатые спектры. Уровни энергии атома водорода",a:"<span class='formula'>E_n = −13,6 эВ / n², n = 1, 2, 3, …</span>"},
+{id:"q8",cat:"Квантовая физика",q:"Нуклонная модель ядра. Заряд, массовое число. Изотопы",a:"Ядро состоит из протонов и нейтронов (нуклонов). Заряд ядра = Z (число протонов), массовое число = A (число нуклонов). Изотопы — ядра с одинаковым Z, но разным A."},
+{id:"q9",cat:"Квантовая физика",q:"Радиоактивность. Альфа-, бета-, гамма-распад",a:"α: <span class='formula'>ᴬ_Z X → ᴬ⁻⁴_(Z−2) Y + ⁴₂He</span>β⁻: <span class='formula'>ᴬ_Z X → ᴬ_(Z+1) Y + ⁰₋₁e + ν̃_e</span>β⁺: <span class='formula'>ᴬ_Z X → ᴬ_(Z−1) Y + ⁰₊₁e + ν_e</span>γ-излучение — электромагнитный квант."},
+{id:"q10",cat:"Квантовая физика",q:"Закон радиоактивного распада",a:"<span class='formula'>N(t) = N₀·2^(−t/T)</span><span class='formula'>m(t) = m₀·2^(−t/T)</span>T — период полураспада."},
+{id:"q11",cat:"Квантовая физика",q:"Ядерные реакции. Деление и синтез ядер",a:"Деление тяжёлых ядер сопровождается выделением энергии; синтез лёгких ядер — тоже энерговыгоден (термоядерные реакции)."}
 ];
 
-const physicsTests = [
-  { q: "Материальная точка — это...", options: ["Тело с малыми размерами", "Тело, размерами которого можно пренебречь", "Точка на графике", "Центр масс"], correct: 1 },
-  { q: "Формула пути при равноускоренном движении?", options: ["S = v·t", "S = v₀t + at²/2", "S = at", "S = v²/2"], correct: 1 },
-  { q: "Время полёта тела, брошенного под углом α?", options: ["t = v₀sinα/g", "t = 2v₀sinα/g", "t = v₀/g", "t = v₀cosα/g"], correct: 1 },
-  { q: "Второй закон Ньютона?", options: ["F = m·a", "F = m·v", "F = a/m", "F = m·g"], correct: 0 },
-  { q: "Импульс тела равен...", options: ["m·v", "m·a", "F·t", "m·g·h"], correct: 0 },
-  { q: "ЗСИ выполняется, если...", options: ["Всегда", "Сумма внешних сил = 0", "Тела не взаимодействуют", "Есть трение"], correct: 1 },
-  { q: "При абсолютно неупругом ударе...", options: ["Энергия сохраняется", "Тела слипаются", "Импульс не сохраняется", "Тела отскакивают"], correct: 1 },
-  { q: "Кинетическая энергия:", options: ["mv²/2", "mgh", "F·S", "mv"], correct: 0 },
-  { q: "Мощность измеряется в...", options: ["Дж", "Вт", "Н", "Па"], correct: 1 },
-  { q: "Давление столба жидкости:", options: ["ρgh", "ρgV", "F/S", "mgh"], correct: 0 },
-  { q: "Сила Архимеда:", options: ["ρ_ж·g·V_т", "m·g", "ρ·g·h", "F/S"], correct: 0 },
-  { q: "Уравнение Менделеева-Клапейрона:", options: ["pV = mRT", "pV = νRT", "pV = RT", "p = νRT"], correct: 1 },
-  { q: "Первый закон термодинамики:", options: ["Q = ΔU + A", "Q = A - ΔU", "ΔU = Q + A", "Q = U + A"], correct: 0 },
-  { q: "Закон Кулона:", options: ["F = kq₁q₂/r", "F = kq₁q₂/r²", "F = kq/r²", "F = q/r"], correct: 1 },
-  { q: "Закон Ома для участка цепи:", options: ["I = U/R", "I = UR", "I = R/U", "U = IR²"], correct: 0 },
-  { q: "Последовательное соединение:", options: ["R = R₁ + R₂", "1/R = 1/R₁ + 1/R₂", "R = R₁·R₂", "R = R₁/R₂"], correct: 0 },
-  { q: "Параллельное соединение:", options: ["R = R₁ + R₂", "1/R = 1/R₁ + 1/R₂", "R = R₁·R₂", "R = R₁/R₂"], correct: 1 },
-  { q: "Сила Лоренца действует на...", options: ["Проводник с током", "Движущийся заряд", "Покоящийся заряд", "Магнит"], correct: 1 },
-  { q: "Закон электромагнитной индукции:", options: ["ε = -ΔΦ/Δt", "ε = Φ·t", "ε = B·S", "ε = L·I"], correct: 0 },
-  { q: "Период математического маятника:", options: ["T = 2π√(l/g)", "T = 2π√(m/k)", "T = 1/ν", "T = l/g"], correct: 0 },
-  { q: "Период пружинного маятника:", options: ["T = 2π√(l/g)", "T = 2π√(m/k)", "T = 1/ν", "T = m/k"], correct: 1 },
-  { q: "Длина волны:", options: ["λ = v·T", "λ = v/T", "λ = v/ν", "λ = T/v"], correct: 0 },
-  { q: "Закон отражения света:", options: ["α = γ", "α > γ", "α < γ", "α = 2γ"], correct: 0 },
-  { q: "Формула тонкой линзы:", options: ["1/F = 1/d + 1/f", "F = d + f", "1/F = d·f", "F = d/f"], correct: 0 },
-  { q: "Оптическая сила линзы:", options: ["D = 1/F", "D = F", "D = F²", "D = 1/F²"], correct: 0 },
-  { q: "Энергия фотона:", options: ["E = h·ν", "E = m·c²", "E = h/ν", "E = m·v²/2"], correct: 0 },
-  { q: "Уравнение фотоэффекта:", options: ["hν = A + E_k", "hν = A - E_k", "hν = E_k", "hν = A·E_k"], correct: 0 },
-  { q: "Закон радиоактивного распада:", options: ["N = N₀·2^(-t/T)", "N = N₀·e^(t/T)", "N = N₀·t", "N = N₀/T"], correct: 0 },
-  { q: "Первая космическая скорость:", options: ["√(GM/R)", "√(2GM/R)", "GM/R", "√(gR)"], correct: 0 },
-  { q: "Вторая космическая скорость:", options: ["√(GM/R)", "√(2GM/R)", "2√(GM/R)", "gR"], correct: 1 },
-  { q: "Постоянная Планка:", options: ["6.63·10⁻³⁴", "6.02·10²³", "1.38·10⁻²³", "8.31"], correct: 0 },
-  { q: "Число Авогадро:", options: ["6.63·10⁻³⁴", "6.02·10²³", "1.38·10⁻²³", "8.31"], correct: 1 },
-  { q: "Универсальная газовая постоянная:", options: ["6.63·10⁻³⁴", "6.02·10²³", "1.38·10⁻²³", "8.31"], correct: 3 },
-  { q: "Скорость света:", options: ["3·10⁸ м/с", "3·10⁶ м/с", "3·10¹⁰ м/с", "3·10⁵ м/с"], correct: 0 },
-  { q: "Элементарный заряд:", options: ["1.6·10⁻¹⁹", "9.1·10⁻³¹", "1.67·10⁻²⁷", "6.67·10⁻¹¹"], correct: 0 },
-  { q: "Прибор для измерения силы тока:", options: ["Вольтметр", "Амперметр", "Омметр", "Ваттметр"], correct: 1 },
-  { q: "Прибор для измерения напряжения:", options: ["Вольтметр", "Амперметр", "Омметр", "Ваттметр"], correct: 0 },
-  { q: "Прибор для измерения сопротивления:", options: ["Вольтметр", "Амперметр", "Омметр", "Ваттметр"], correct: 2 },
-  { q: "Прибор для измерения давления:", options: ["Термометр", "Барометр", "Динамометр", "Ареометр"], correct: 1 },
-  { q: "Прибор для измерения силы:", options: ["Динамометр", "Барометр", "Амперметр", "Манометр"], correct: 0 },
-];
+let currentCat = "Все";
+let learned = JSON.parse(localStorage.getItem("ege_learned") || "[]");
+let query = "";
 
-const allLessons = [];
-let lessonIndex = 1;
-physicsLessons.forEach((lesson) => {
-  allLessons.push({...lesson, name: `Урок ${lessonIndex++}: ${lesson.name}`});
-});
-for (let i = 0; i < 60; i++) {
-  const qCount = 4 + (i % 3);
-  const questions = [];
-  for (let j = 0; j < qCount; j++) {
-    const q = physicsTests[(i * 5 + j) % physicsTests.length];
-    questions.push({...q});
-  }
-  allLessons.push({
-    type: "test",
-    name: `Урок ${lessonIndex++}: Практика ${i + 1}`,
-    xp: 10 + Math.floor(i / 10) * 5,
-    questions: questions
-  });
+const cats = ["Все", ...new Set(DATA.map(c => c.cat))];
+
+function renderChips(){
+  const el = document.getElementById("chips");
+  el.innerHTML = cats.map(c => `<div class="chip ${c===currentCat?'active':''}" onclick="setCat('${c}')">${c}</div>`).join("");
 }
+function setCat(c){ currentCat = c; renderChips(); renderCards(); }
 
-// ============ ЗАДАНИЯ НА №7 (ГРАФИКА/ЗВУК) и №11 (КОДИРОВАНИЕ) ============
-const informaticsQuestions = [
-  // №7: Графика
-  { q: "Для хранения изображения 100x100 пикселей используется 16-цветная палитра. Сколько Кбайт памяти займет файл?", options: ["5", "10", "20", "100"], correct: 0 }, // 100*100*4 бит = 40000 бит = 5000 байт ≈ 5 Кб
-  { q: "Сколько бит нужно для кодирования 256 цветов?", options: ["4", "8", "16", "32"], correct: 1 },
-  { q: "Фото 640x480 пикселей, 24-битный цвет. Сколько Кбайт?", options: ["900", "450", "1800", "720"], correct: 0 }, // 640*480*24 = 7 372 800 бит / 8 / 1024 = 900 Кб
-  { q: "Палитра 1024 цвета. Сколько бит на пиксель?", options: ["8", "10", "12", "16"], correct: 1 },
-  { q: "Изображение 128x128, палитра 64 цвета. Объём в байтах?", options: ["8192", "16384", "4096", "32768"], correct: 0 }, // 128*128 = 16384 пикс * 6 бит = 98304 бит / 8 = 12288. Но при 64 цветах 6 бит, ответ 16384*6/8 = 12288. Ошибка в вариантах. Исправлено: 128*128*6/8 = 12288. Поставим 12288.
-  
-  // №7: Звук
-  { q: "Сколько Кбайт займет звук длительностью 10 секунд, если частота дискретизации 8000 Гц, а разрешение 8 бит, моно?", options: ["80", "100", "800", "40"], correct: 0 }, // 8000 * 8 * 10 / 8 / 1024 = 80
-  { q: "Аудио 5 секунд, 16 бит, 44100 Гц, стерео. Сколько Мбайт?", options: ["0.4", "0.8", "1.6", "2.0"], correct: 1 }, // 5 * 44100 * 16 * 2 / 8 / 1024 / 1024 ≈ 0.8
-  { q: "Частота дискретизации 16000 Гц, время 1 секунда, 16 бит, моно. Сколько Кбайт?", options: ["32", "16", "64", "8"], correct: 0 }, // 16000*16/8/1024 = 31.25
-  { q: "В звуковом файле 44100 Гц, 16 бит, моно, длительность 1 минута. Сколько Мб?", options: ["5", "10", "15", "20"], correct: 0 }, // 60*44100*16/8/1024/1024 ≈ 5
-
-  // №11: Кодирование (пароли и алфавит)
-  { q: "Пароль из 12 символов, алфавит 26 букв. Сколько байт нужно для хранения одного пароля?", options: ["12", "15", "18", "24"], correct: 1 }, // 26 символов => 5 бит. 12*5 = 60 бит => 8 байт. Но чтобы закодировать 12 символов по 5 бит, нужно 12*5=60 бит=8 байт. Ответ 8.
-  { q: "Автомобильный номер из 6 символов (12 букв, 10 цифр). Сколько бит на 1 символ?", options: ["4", "5", "6", "8"], correct: 1 }, // 12+10=22 => 5 бит
-  { q: "В корзине 8 белых и 24 черных шара. Сколько бит несет сообщение о вытянутом черном шаре?", options: ["1", "2", "3", "5"], correct: 1 }, // Всего 32 шара. Черных 24. Ищем вероятность или на 1 шар 5 бит, но для 24/32 можно 2 бита.
-  { q: "Для кодирования номера используют 3 цифры. Сколько бит нужно для одной цифры?", options: ["3", "4", "5", "10"], correct: 1 }, // 10 цифр => 4 бита
-  { q: "Для регистрации на сайте пароль 10 символов из 50. Сколько байт на 1 пароль?", options: ["10", "15", "20", "30"], correct: 1 }, // 50 символов => 6 бит. 10*6=60 бит => 8 байт.
-  { q: "Сколько Кбайт нужно для хранения 200 паролей по 15 байт каждый?", options: ["2", "3", "4", "5"], correct: 1 }, // 200*15 = 3000 байт ≈ 3 Кб
-];
-
-// ============ ГЕНЕРАТОР УРОКОВ ИНФОРМАТИКИ (№7 и №11) ============
-const infoLessons = [];
-for (let i = 0; i < 15; i++) {
-  const questions = [];
-  const startIdx = i * 4;
-  for (let j = 0; j < 4; j++) {
-    const q = informaticsQuestions[(startIdx + j) % informaticsQuestions.length];
-    questions.push({...q});
-  }
-  infoLessons.push({
-    type: "test",
-    name: `ЕГЭ №7 и №11 — Практика ${i + 1}`,
-    xp: 15 + Math.floor(i / 3) * 5,
-    questions: questions
-  });
-}
-
-// Остальной код (COURSES, физика, интерфейс) остается без изменений.
-const COURSES = {
-  physics: {
-    name: "Физика (ЕГЭ)", emoji: "⚛️", unit: "уроков",
-    lessons: allLessons
-  },
-  informatics: {
-    name: "Информатика (ЕГЭ)", emoji: "💻", unit: "уроков",
-    lessons: infoLessons
-  }
-};
-
-const DAILY_GOAL_XP = 50;
-
-// ============ СОСТОЯНИЕ ============
-function defaultState() {
-  return {
-    xp: 0, streak: 0, lastDay: null,
-    todayXp: 0, todayDate: null,
-    progress: { physics:0, informatics:0 },
-    history: []
-  };
-}
-function load() {
-  const raw = localStorage.getItem("ege_trainer");
-  if (raw) {
-    try {
-      const s = JSON.parse(raw);
-      if (!s.progress) return defaultState();
-      if (s.progress.math !== undefined) delete s.progress.math;
-      if (s.progress.russian !== undefined) delete s.progress.russian;
-      if (s.progress.physics === undefined) s.progress.physics = 0;
-      if (s.progress.informatics === undefined) s.progress.informatics = 0;
-      return s;
-    } catch(e) { return defaultState(); }
-  }
-  return defaultState();
-}
-function save() { localStorage.setItem("ege_trainer", JSON.stringify(state)); }
-function todayStr() { return new Date().toISOString().slice(0,10); }
-function checkNewDay() {
-  const today = todayStr();
-  if (state.todayDate !== today) {
-    state.todayDate = today;
-    state.todayXp = 0;
-    if (state.lastDay) {
-      const last = new Date(state.lastDay);
-      const now = new Date(today);
-      const delta = Math.round((now - last) / 86400000);
-      if (delta === 1) state.streak++;
-      else if (delta > 1) state.streak = 1;
-    } else {
-      state.streak = 1;
-    }
-    state.lastDay = today;
-    save();
-  }
-}
-
-let state = load();
-checkNewDay();
-let currentCourse = null;
-
-function renderHeader() {
-  document.getElementById("hStreak").textContent = state.streak;
-  document.getElementById("hXp").textContent = state.xp;
-  document.getElementById("hGoal").textContent = state.todayXp + "/" + DAILY_GOAL_XP;
-  document.getElementById("goalBar").style.width =
-    Math.min(100, state.todayXp / DAILY_GOAL_XP * 100) + "%";
-}
-
-function renderCourses() {
-  renderHeader();
-  const list = document.getElementById("courseList");
-  list.innerHTML = "";
-  for (const [key, c] of Object.entries(COURSES)) {
-    const done = state.progress[key] || 0;
-    const total = c.lessons.length;
-    const pct = Math.round(done / total * 100);
-    const card = document.createElement("div");
-    card.className = "course-card";
-    card.onclick = () => openCourse(key);
-    card.innerHTML = `
-      <div class="course-top">
-        <div class="emoji">${c.emoji}</div>
-        <div class="info">
-          <div class="title">${c.name}</div>
-          <div class="sub">${done}/${total} уроков</div>
+function renderCards(){
+  const el = document.getElementById("cards");
+  const list = DATA.filter(c =>
+    (currentCat === "Все" || c.cat === currentCat) &&
+    (c.q.toLowerCase().includes(query) || c.a.toLowerCase().includes(query))
+  );
+  if(!list.length){ el.innerHTML = `<div class="empty">Ничего не найдено</div>`; updateProgress(); return; }
+  el.innerHTML = list.map(c => `
+    <div class="card ${learned.includes(c.id)?'flipped':''}" id="card-${c.id}" onclick="flip('${c.id}')">
+      <div class="card-inner">
+        <div class="face">
+          <div class="topic">${c.cat}</div>
+          <div class="q">${c.q}</div>
+          <div class="hint">Нажмите, чтобы увидеть ответ</div>
         </div>
-        <div class="done">${pct}%</div>
-      </div>
-      <div class="mini-bar"><div style="width:${pct}%"></div></div>
-    `;
-    list.appendChild(card);
-  }
-}
-
-function openCourse(key) {
-  currentCourse = key;
-  document.getElementById("coursesScreen").style.display = "none";
-  document.getElementById("courseScreen").style.display = "block";
-  renderCourse();
-}
-
-function backToCourses() {
-  currentCourse = null;
-  document.getElementById("courseScreen").style.display = "none";
-  document.getElementById("coursesScreen").style.display = "block";
-  renderCourses();
-}
-
-function renderCourse() {
-  renderHeader();
-  const key = currentCourse;
-  const c = COURSES[key];
-  const done = state.progress[key] || 0;
-  document.getElementById("courseTitle").textContent = c.emoji + " " + c.name;
-  document.getElementById("courseSub").textContent =
-    `${done}/${c.lessons.length} уроков пройдено`;
-
-  const list = document.getElementById("lessonList");
-  list.innerHTML = "";
-  c.lessons.forEach((lesson, i) => {
-    const isDone = i < done;
-    const isNext = i === done;
-    const isLocked = i > done;
-    const div = document.createElement("div");
-    div.className = "lesson" + (isDone ? " done" : isNext ? " next" : isLocked ? " locked" : "");
-    const icon = lesson.type === "formulas" ? "📘" : "📝";
-    div.innerHTML = `
-      <div class="lesson-badge">${isDone ? "✓" : i+1}</div>
-      <div class="lesson-info">
-        <div class="t">${icon} ${lesson.name}</div>
-        <div class="s">${lesson.type === "formulas" ? "Формулы" : "Тест"}</div>
-      </div>
-      <div class="lesson-xp">+${lesson.xp} XP</div>
-    `;
-    if (!isLocked) div.onclick = () => startLesson(key, i);
-    list.appendChild(div);
-  });
-}
-
-let timerId = null;
-function closeExercise() {
-  if (timerId) { clearInterval(timerId); timerId = null; }
-  document.getElementById("exerciseScreen").classList.remove("active");
-}
-
-function startLesson(key, idx) {
-  const c = COURSES[key];
-  const lesson = c.lessons[idx];
-  const screen = document.getElementById("exerciseScreen");
-  const content = document.getElementById("exContent");
-  screen.classList.add("active");
-
-  if (lesson.type === "formulas") {
-    content.innerHTML = `
-      <div class="big">📘</div>
-      <div class="exercise-title">${lesson.name}</div>
-      <div class="exercise-sub">Изучи формулы и нажми «Готово»</div>
-      <div class="formula-screen">
-        ${lesson.formulas.map(f => `
-          <div class="formula-card">
-            <div class="name">${f.name}</div>
-            <div class="formula">${f.formula}</div>
-            ${f.desc ? `<div class="desc">${f.desc}</div>` : ''}
+        <div class="face back">
+          <div class="topic">Ответ</div>
+          <div class="a">${c.a}</div>
+          <div class="actions" onclick="event.stopPropagation()">
+            <button class="btn know" onclick="mark('${c.id}',true)">Знаю</button>
+            <button class="btn unknown" onclick="mark('${c.id}',false)">Повторить</button>
           </div>
-        `).join("")}
-      </div>
-      <button class="btn" style="max-width:300px" id="finishBtn">✓ Готово (+${lesson.xp} XP)</button>
-    `;
-    document.getElementById("finishBtn").onclick = () => completeLesson(key, idx, lesson);
-  } else {
-    let qIndex = 0;
-    let correctCount = 0;
-    const total = lesson.questions.length;
-
-    function renderQuestion() {
-      if (qIndex >= total) {
-        const xp = lesson.xp;
-        completeLesson(key, idx, lesson, correctCount, total);
-        return;
-      }
-      const q = lesson.questions[qIndex];
-      content.innerHTML = `
-        <div class="big">📝</div>
-        <div class="exercise-title">${lesson.name}</div>
-        <div class="exercise-sub">Вопрос ${qIndex + 1} из ${total}</div>
-        <div class="question-text">${q.q}</div>
-        <div class="options" id="options">
-          ${q.options.map((opt, i) => `<button class="option" data-i="${i}">${opt}</button>`).join("")}
         </div>
-      `;
-      const buttons = document.querySelectorAll(".option");
-      buttons.forEach(b => {
-        b.onclick = () => {
-          const chosen = parseInt(b.dataset.i);
-          buttons.forEach(x => x.classList.add("disabled"));
-          if (chosen === q.correct) {
-            b.classList.add("correct");
-            correctCount++;
-            if (navigator.vibrate) navigator.vibrate(30);
-            setTimeout(() => { qIndex++; renderQuestion(); }, 600);
-          } else {
-            b.classList.add("wrong");
-            buttons[q.correct].classList.add("correct");
-            if (navigator.vibrate) navigator.vibrate([50, 30, 50]);
-            setTimeout(() => { qIndex++; renderQuestion(); }, 1200);
-          }
-        };
-      });
-    }
-    renderQuestion();
-  }
+      </div>
+    </div>`).join("");
+  updateProgress();
 }
 
-function completeLesson(key, idx, lesson, correctCount = null, total = null) {
-  if (idx < state.progress[key]) {
-    closeExercise();
-    return;
-  }
-  const c = COURSES[key];
-  let earnedXp = lesson.xp;
-  let extraInfo = "";
-  if (correctCount !== null) {
-    earnedXp = Math.round(lesson.xp * correctCount / total);
-    extraInfo = `<div class="exercise-sub">Правильно: ${correctCount} из ${total}</div>`;
-    if (correctCount < total * 0.6) {
-      const content = document.getElementById("exContent");
-      content.innerHTML = `
-        <div class="success-emoji">😔</div>
-        <div class="exercise-title">Мало правильных ответов</div>
-        <div class="exercise-sub">Правильно ${correctCount} из ${total}. Нужно хотя бы ${Math.ceil(total * 0.6)}</div>
-        <button class="btn" style="max-width:300px" onclick="closeExercise()">Попробовать снова</button>
-      `;
-      return;
-    }
-  }
-  state.xp += earnedXp;
-  state.todayXp += earnedXp;
-  state.progress[key] = idx + 1;
-  state.history.push({
-    date: todayStr(), exercise: c.name,
-    lesson: lesson.name, xp: earnedXp
-  });
-  save();
-
-  const content = document.getElementById("exContent");
-  const isCourseDone = state.progress[key] >= c.lessons.length;
-  content.innerHTML = `
-    <div class="success-emoji">🎉</div>
-    <div class="exercise-title">Урок пройден!</div>
-    <div class="success-xp">+${earnedXp} XP</div>
-    ${extraInfo}
-    <div class="exercise-sub">${isCourseDone
-      ? `🏆 Курс «${c.name}» полностью пройден!`
-      : `Открыт урок ${state.progress[key]+1}: ${c.lessons[state.progress[key]].name}`}</div>
-    <button class="btn" style="max-width:300px" onclick="closeExercise();renderCourse()">Продолжить</button>
-  `;
+function flip(id){
+  const el = document.getElementById("card-"+id);
+  el.classList.toggle("flipped");
 }
-
-function startChallenge() {
-  const allQuestions = [];
-  for (const [key, c] of Object.entries(COURSES)) {
-    c.lessons.forEach(lesson => {
-      if (lesson.type === "test") {
-        lesson.questions.forEach(q => {
-          allQuestions.push({ ...q, subject: c.name });
-        });
-      }
-    });
-  }
-  if (!allQuestions.length) return;
-  const q = allQuestions[Math.floor(Math.random() * allQuestions.length)];
-
-  const screen = document.getElementById("exerciseScreen");
-  const content = document.getElementById("exContent");
-  screen.classList.add("active");
-  content.innerHTML = `
-    <div class="big">🎲</div>
-    <div class="exercise-title">Случайный вопрос</div>
-    <div class="exercise-sub">${q.subject}</div>
-    <div class="question-text">${q.q}</div>
-    <div class="options" id="options">
-      ${q.options.map((opt, i) => `<button class="option" data-i="${i}">${opt}</button>`).join("")}
-    </div>
-  `;
-  const buttons = document.querySelectorAll(".option");
-  buttons.forEach(b => {
-    b.onclick = () => {
-      const chosen = parseInt(b.dataset.i);
-      buttons.forEach(x => x.classList.add("disabled"));
-      const correct = chosen === q.correct;
-      if (correct) {
-        b.classList.add("correct");
-        if (navigator.vibrate) navigator.vibrate(30);
-      } else {
-        b.classList.add("wrong");
-        buttons[q.correct].classList.add("correct");
-        if (navigator.vibrate) navigator.vibrate([50, 30, 50]);
-      }
-      setTimeout(() => {
-        state.xp += correct ? 10 : 2;
-        state.todayXp += correct ? 10 : 2;
-        state.history.push({
-          date: todayStr(), exercise: "Случайный: " + q.subject,
-          lesson: q.q.slice(0, 30), xp: correct ? 10 : 2
-        });
-        save();
-        content.innerHTML = `
-          <div class="success-emoji">${correct ? "🎉" : "💡"}</div>
-          <div class="exercise-title">${correct ? "Верно!" : "Неверно"}</div>
-          <div class="success-xp">+${correct ? 10 : 2} XP</div>
-          ${!correct ? `<div class="exercise-sub">Правильный ответ: <b>${q.options[q.correct]}</b></div>` : ''}
-          <button class="btn" style="max-width:300px" onclick="closeExercise();renderCourses()">Продолжить</button>
-        `;
-      }, correct ? 800 : 1500);
-    };
-  });
+function mark(id, ok){
+  if(ok){ if(!learned.includes(id)) learned.push(id); }
+  else { learned = learned.filter(x => x !== id); }
+  localStorage.setItem("ege_learned", JSON.stringify(learned));
+  const el = document.getElementById("card-"+id);
+  if(el) el.classList.remove("flipped");
+  updateProgress();
 }
-
-function toggleHistory() {
-  const block = document.getElementById("historyBlock");
-  if (block.style.display === "none") {
-    block.style.display = "block";
-    if (!state.history.length) {
-      block.innerHTML = '<div class="history-item">Пока пусто. Начни учиться!</div>';
-    } else {
-      block.innerHTML = state.history.slice(-15).reverse().map(h =>
-        `<div class="history-item">
-          <span>${h.exercise} · ${h.lesson || ""}</span>
-          <small>${h.date} · +${h.xp} XP</small>
-        </div>`
-      ).join("");
-    }
-  } else {
-    block.style.display = "none";
-  }
+function updateProgress(){
+  const total = DATA.length;
+  const done = DATA.filter(c => learned.includes(c.id)).length;
+  document.getElementById("progressText").textContent = `${done} / ${total}`;
+  document.getElementById("progressBar").style.width = (done/total*100)+"%";
 }
-
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+function resetProgress(){
+  if(confirm("Сбросить прогресс?")){ learned = []; localStorage.removeItem("ege_learned"); renderCards(); }
 }
-renderCourses();
+document.getElementById("search").addEventListener("input", e => { query = e.target.value.toLowerCase().trim(); renderCards(); });
+
+renderChips(); renderCards();
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
 </html>
